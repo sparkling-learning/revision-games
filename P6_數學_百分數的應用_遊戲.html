@@ -793,9 +793,40 @@ button{font-family:inherit;cursor:pointer;border:none;color:inherit}
   #screen-quiz .qcard.fmt-mc{grid-template-rows:auto minmax(64px,1.15fr) auto auto minmax(0,1fr)}
 }
 
+
+/* ---- 兒童登入閘（獨立開遊戲時用） ---- */
+#child-gate{position:fixed;inset:0;z-index:600;background:linear-gradient(180deg,#62c9ff 0%,#d8f6ff 100%);display:none;align-items:center;justify-content:center;padding:max(10px,env(safe-area-inset-top)) 16px max(14px,env(safe-area-inset-bottom));}
+#child-gate.open{display:flex}
+.cg-card{background:#fff;border-radius:28px;box-shadow:0 12px 0 rgba(43,58,85,.12),0 20px 40px rgba(43,58,85,.15);padding:22px 20px 18px;width:min(640px,100%);max-height:100%;overflow:auto;text-align:center}
+.cg-hero{font-size:52px;line-height:1;margin-bottom:6px}
+.cg-title{font-size:clamp(24px,5vw,32px);font-weight:900;color:#2b3a55;margin:0 0 6px;word-break:keep-all;line-break:strict}
+.cg-sub{font-size:clamp(14px,3.6vw,17px);font-weight:700;color:#5a6f90;margin:0 0 14px;line-height:1.45;word-break:keep-all}
+.cg-label{display:block;text-align:left;font-size:15px;font-weight:900;color:#2f6fa8;margin:0 0 6px}
+.cg-input{width:100%;font-size:20px;font-weight:800;padding:12px 14px;border:3px solid #b7e4ff;border-radius:16px;outline:none;color:#2b3a55;background:#f7fcff}
+.cg-avatars{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0 14px}
+.cg-av{width:48px;height:48px;border-radius:50%;border:3px solid #e8f6ff;background:#fff;font-size:26px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.cg-av.on{border-color:#ff7a2f;background:#fff4e8}
+.cg-btn{display:inline-flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;padding:12px 24px;border:0;border-radius:999px;cursor:pointer;color:#fff;background:linear-gradient(180deg,#ff9a3c,#ff7a2f);box-shadow:0 6px 0 #d45f18;margin:6px 4px 0}
+.cg-btn.secondary{background:linear-gradient(180deg,#7ad3ff,#5bc0ff);box-shadow:0 6px 0 #2f8fd6;font-size:16px}
+.cg-err{color:#d64545;font-weight:800;font-size:14px;min-height:1.2em;margin-top:6px}
+.cg-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:8px 0 12px}
+.cg-pick{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:96px;padding:12px 8px;border:0;border-radius:20px;background:linear-gradient(180deg,#fff,#eef9ff);box-shadow:0 5px 0 rgba(43,58,85,.1);cursor:pointer;font-weight:900;color:#2b3a55}
+.cg-pick .av{font-size:34px}.cg-pick .nm{font-size:18px;word-break:keep-all}.cg-pick.add{background:linear-gradient(180deg,#fff8e8,#ffe8c8);color:#c45e00}
+.child-chip{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.9);border-radius:999px;padding:6px 10px 6px 12px;font-size:14px;font-weight:900;color:#2f6fa8;box-shadow:0 3px 0 rgba(43,58,85,.08);margin:0 0 8px}
+.child-chip button{border:0;border-radius:999px;padding:6px 10px;font-size:13px;font-weight:900;background:#e8f6ff;color:#2f6fa8;cursor:pointer}
+#ps-child-bar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;align-items:center}
+#ps-child-bar .ps-kid{border:0;border-radius:999px;padding:8px 14px;font-size:15px;font-weight:900;background:#e8f6ff;color:#2f6fa8;cursor:pointer}
+#ps-child-bar .ps-kid.on{background:#ff7a2f;color:#fff}
+@media (orientation:landscape){
+  .cg-hero{font-size:40px}.cg-card{padding:14px 18px}.cg-pick{min-height:78px}
+}
+@media (orientation:landscape) and (max-height:420px){.cg-hero{display:none}}
+
 </style>
 </head>
 <body>
+
+<div id="child-gate" aria-hidden="true"><div class="cg-card" id="cg-panel"></div></div>
 <div class="cloud" style="top:6%;animation-duration:26s">☁️</div>
 <div class="cloud" style="top:22%;animation-duration:34s;animation-delay:-12s;font-size:40px">☁️</div>
 <canvas id="confetti"></canvas>
@@ -806,6 +837,10 @@ button{font-family:inherit;cursor:pointer;border:none;color:inherit}
   <h1 class="title">百分數大冒險</h1>
   <div class="subtitle">六年級數學・百分數的應用</div>
   <div class="start-actions">
+    <div class="child-chip" id="child-chip-start" hidden>
+      <span id="child-chip-start-name"></span>
+      <button type="button" id="btn-switch-child-start">換小朋友</button>
+    </div>
     <button class="btn btn-primary" id="btn-start">▶ 開始冒險</button>
     <button class="btn btn-white" id="btn-album-start">📒 獎勵簿 <span id="album-count-start"></span></button>
   </div>
@@ -816,6 +851,7 @@ button{font-family:inherit;cursor:pointer;border:none;color:inherit}
 <!-- ================= 地圖 ================= -->
 <section class="screen" id="screen-map">
   <div class="topbar">
+    <div class="child-chip" id="child-chip-map" hidden><span id="child-chip-map-name"></span><button type="button" id="btn-switch-child-map">換小朋友</button></div>
     <button class="iconbtn" id="btn-home" aria-label="返回開始">🏠</button>
     <div class="pill">⭐ <span id="map-stars">0</span>／15</div>
     <button class="iconbtn" id="btn-album-map" aria-label="獎勵簿">📒 <span id="album-count-map"></span></button>
@@ -930,354 +966,6 @@ button{font-family:inherit;cursor:pointer;border:none;color:inherit}
 </section>
 
 <script>
-/* =====================================================================
- * 共用核心：Frac、RNG、選擇題組裝、顯示格式
- * ===================================================================== */
-(function (root) {
-  'use strict';
-
-  function gcd(a, b) { a = Math.abs(a|0); b = Math.abs(b|0); while (b) { const t = a % b; a = b; b = t; } return a || 1; }
-  class Frac {
-    constructor(n, d = 1) {
-      n = Math.trunc(n); d = Math.trunc(d);
-      if (d === 0) throw new Error('division by zero');
-      if (d < 0) { n = -n; d = -d; }
-      const g = gcd(n, d);
-      this.n = n / g; this.d = d / g;
-    }
-    static of(x) {
-      if (x instanceof Frac) return x;
-      if (typeof x === 'number') {
-        if (!Number.isFinite(x)) throw new Error('bad number');
-        if (Number.isInteger(x)) return new Frac(x, 1);
-        // 用字串避免 float 誤差（最多 8 位）
-        const s = String(x);
-        if (s.includes('e') || s.includes('E')) {
-          // 科學記數法：退回近似
-          const rounded = Math.round(x * 1e8);
-          return new Frac(rounded, 1e8);
-        }
-        return Frac.fromDecString(s);
-      }
-      if (typeof x === 'string') return Frac.fromDecString(x);
-      return new Frac(x, 1);
-    }
-    static fromDecString(s) {
-      s = String(s).trim();
-      const neg = s[0] === '-'; if (neg) s = s.slice(1);
-      if (!s.includes('.')) return new Frac(neg ? -parseInt(s, 10) : parseInt(s, 10), 1);
-      const [w, f] = s.split('.');
-      const d = Math.pow(10, f.length);
-      const n = (parseInt(w || '0', 10) * d) + parseInt(f, 10);
-      return new Frac(neg ? -n : n, d);
-    }
-    add(o) { o = Frac.of(o); return new Frac(this.n * o.d + o.n * this.d, this.d * o.d); }
-    sub(o) { o = Frac.of(o); return new Frac(this.n * o.d - o.n * this.d, this.d * o.d); }
-    mul(o) { o = Frac.of(o); return new Frac(this.n * o.n, this.d * o.d); }
-    div(o) { o = Frac.of(o); if (o.n === 0) throw new Error('division by zero'); return new Frac(this.n * o.d, this.d * o.n); }
-    neg() { return new Frac(-this.n, this.d); }
-    abs() { return new Frac(Math.abs(this.n), this.d); }
-    eq(o) { o = Frac.of(o); return this.n === o.n && this.d === o.d; }
-    cmp(o) { o = Frac.of(o); const d = this.sub(o); return d.n === 0 ? 0 : (d.n > 0 ? 1 : -1); }
-    isInt() { return this.d === 1; }
-    toNumber() { return this.n / this.d; }
-    toString() { return this.d === 1 ? String(this.n) : this.n + '/' + this.d; }
-    /** 化成小數字串（終止小數）；無限循環則回 null */
-    toDecString(maxPlaces = 8) {
-      if (this.d === 1) return String(this.n);
-      // 只處理分母質因數為 2、5 的終止小數
-      let d = this.d;
-      while (d % 2 === 0) d /= 2;
-      while (d % 5 === 0) d /= 5;
-      if (d !== 1) return null;
-      const neg = this.n < 0;
-      let n = Math.abs(this.n);
-      const whole = Math.floor(n / this.d);
-      let rem = n % this.d;
-      let places = '';
-      let den = this.d;
-      for (let i = 0; i < maxPlaces && rem; i++) {
-        rem *= 10;
-        places += Math.floor(rem / den);
-        rem = rem % den;
-      }
-      // 去掉尾 0
-      places = places.replace(/0+$/, '');
-      const s = places ? (whole + '.' + places) : String(whole);
-      return neg ? '-' + s : s;
-    }
-    /** 四捨五入至 dp 位小數，回傳 Frac（精確 10^dp 分母） */
-    round(dp) {
-      const factor = Math.pow(10, dp);
-      // 用整數運算：round(n/d * factor) / factor
-      // = round(n * factor / d) / factor
-      const num = this.n * factor;
-      // 四捨五入：|num|/d + 0.5 再取 floor
-      const sign = num < 0 ? -1 : 1;
-      const a = Math.abs(num);
-      const q = Math.floor(a / this.d);
-      const r = a % this.d;
-      // 比較 2r ? d
-      let rounded = q;
-      if (r * 2 >= this.d) rounded = q + 1;
-      return new Frac(sign * rounded, factor);
-    }
-  }
-  const F = (n, d) => new Frac(n, d === undefined ? 1 : d);
-
-  function makeRng(seed) {
-    let s = (seed >>> 0) || 0x9e3779b9;
-    if (seed === undefined || seed === null) s = (Math.random() * 4294967296) >>> 0;
-    return function () {
-      s |= 0; s = (s + 0x6D2B79F5) | 0;
-      let t = Math.imul(s ^ (s >>> 15), 1 | s);
-      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
-  }
-  const pick = (rng, arr) => arr[Math.floor(rng() * arr.length)];
-  function shuffle(rng, arr) {
-    const a = arr.slice();
-    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
-    return a;
-  }
-  const range = (a, b, step = 1) => { const r = []; for (let i = a; i <= b; i += step) r.push(i); return r; };
-
-  function fracHTML(num, den) {
-    return `<span class="frac"><sup>${num}</sup><sub>${den}</sub></span>`;
-  }
-  function mixedHTML(w, num, den) {
-    if (!w) return fracHTML(num, den);
-    return `${w}${fracHTML(num, den)}`;
-  }
-  /** 最簡分數 HTML；帶分數優先（|n|>=d） */
-  function fracPretty(f, preferMixed = true) {
-    f = Frac.of(f);
-    const neg = f.n < 0;
-    const n = Math.abs(f.n), d = f.d;
-    let html;
-    if (d === 1) html = String(n);
-    else if (preferMixed && n >= d) {
-      const w = Math.floor(n / d), r = n % d;
-      html = r === 0 ? String(w) : mixedHTML(w, r, d);
-    } else {
-      html = fracHTML(n, d);
-    }
-    return neg ? '−' + html : html;
-  }
-  function pctHTML(p) {
-    p = Frac.of(p);
-    if (p.isInt()) return p.n + '%';
-    if (p.d === 2) { const w = Math.floor(p.n / 2); const r = p.n % 2; return (w ? w : '') + (r ? fracHTML(r, 2) : '') + '%'; }
-    if (p.d === 3) { const w = Math.floor(p.n / 3); const r = p.n % 3; return (w ? w : '') + (r ? fracHTML(r, 3) : '') + '%'; }
-    if (p.d === 4) { const w = Math.floor(p.n / 4); const r = p.n % 4; if (r === 2) return (w ? w : '') + fracHTML(1, 2) + '%'; return (w ? w : '') + (r ? fracHTML(r, 4) : '') + '%'; }
-    const dec = p.toDecString(4);
-    if (dec != null) return dec + '%';
-    return null;
-  }
-  function decHTML(v, maxPlaces = 6) {
-    v = Frac.of(v);
-    const s = v.toDecString(maxPlaces);
-    if (s == null) return null;
-    return s;
-  }
-  function numHTML(v, unit) {
-    v = Frac.of(v);
-    const s = v.isInt() ? String(v.n) : v.toDecString(4);
-    if (s == null) return null;
-    return s + (unit ? ' ' + unit : '');
-  }
-
-  /**
-   * kind: 'pct' | 'num' | 'dec' | 'frac' | 'text'
-   * answer: Frac 或 string（text）
-   * candidates: [{v, why, tier}] 或 text 時 [{html, why}] / [{v:string}]
-   */
-  function buildChoices(rng, kind, unit, answer, candidates, nChoices = 4) {
-    if (kind === 'text') {
-      const ansHTML = typeof answer === 'string' ? answer : String(answer);
-      const used = new Set([ansHTML]);
-      const wrong = [];
-      for (const c of candidates) {
-        const h = c.html != null ? c.html : String(c.v);
-        if (!h || used.has(h)) continue;
-        used.add(h);
-        wrong.push({ v: h, html: h, why: c.why || '', tier: c.tier || 1 });
-        if (wrong.length >= nChoices - 1) break;
-      }
-      if (wrong.length < nChoices - 1) return null;
-      return shuffle(rng, [{ v: ansHTML, html: ansHTML, correct: true, why: '' },
-        ...wrong.map(w => ({ ...w, correct: false }))]);
-    }
-
-    const fmt = (v) => {
-      if (kind === 'pct') return pctHTML(v);
-      if (kind === 'dec') return decHTML(v);
-      if (kind === 'frac') return fracPretty(v, true);
-      return numHTML(v, unit);
-    };
-    const ansF = Frac.of(answer);
-    const ansHTML = fmt(ansF);
-    if (!ansHTML) return null;
-    const used = new Set([ansHTML]);
-    const usedVal = new Set([ansF.toString()]);
-    const wrong = [];
-    for (const c of candidates) {
-      const v = Frac.of(c.v);
-      if (v.eq(ansF)) continue;
-      if (usedVal.has(v.toString())) continue;
-      // 顯示層面唔可以同答案一樣（例如 1/2 同 0.5 唔會同時出現，因為 kind 固定）
-      const h = fmt(v);
-      if (!h || used.has(h)) continue;
-      // 過遠過濾（text 以外）
-      if (kind !== 'frac' && kind !== 'text') {
-        const an = Math.abs(ansF.toNumber());
-        const vn = Math.abs(v.toNumber());
-        if (an === 0) {
-          if (vn > 20) continue;
-        } else if (vn / an < 0.05 || vn / an > 20) continue;
-      }
-      if (kind === 'pct' && v.toNumber() <= 0) continue;
-      if ((kind === 'num' || kind === 'dec') && v.toNumber() < 0) continue;
-      used.add(h); usedVal.add(v.toString());
-      wrong.push({ v, html: h, why: c.why || '', tier: c.tier || 1 });
-      if (wrong.length >= nChoices - 1) break;
-    }
-    if (wrong.length < nChoices - 1) return null;
-    return shuffle(rng, [{ v: ansF, html: ansHTML, correct: true, why: '' },
-      ...wrong.map(w => ({ ...w, correct: false }))]);
-  }
-
-  function validateQuestion(q) {
-    if (!q) return false;
-    if (/undefined|NaN/.test((q.stem || '') + (q.work || '') + (q.hint || ''))) return false;
-    const fmt = q.format || 'mc';
-    if (fmt === 'input') {
-      if (q.answer === undefined || q.answer === null || q.answer === '') return false;
-      if (typeof q.answer === 'number' && !Number.isFinite(q.answer)) return false;
-      if (/undefined|NaN/.test(String(q.answer))) return false;
-      return true;
-    }
-    if (fmt === 'drag') {
-      if (!Array.isArray(q.answer) || q.answer.length < 2) return false;
-      if (q.answer.some(v => v === undefined || v === null || /undefined|NaN/.test(String(v)))) return false;
-      const cards = q.cards || q.answer;
-      if (!Array.isArray(cards) || cards.length < q.answer.length) return false;
-      // exactly one correct placement sequence; cards must include all answer tokens
-      const need = q.answer.map(String);
-      const have = cards.map(String);
-      for (const n of need) {
-        const i = have.indexOf(n);
-        if (i < 0) return false;
-        have.splice(i, 1);
-      }
-      return true;
-    }
-    // multiple choice
-    if (!q.choices || q.choices.length < 3) return false;
-    const correct = q.choices.filter(c => c.correct);
-    if (correct.length !== 1) return false;
-    const htmls = q.choices.map(c => c.html);
-    if (new Set(htmls).size !== htmls.length) return false;
-    for (const c of q.choices) {
-      if (/undefined|NaN|null/.test(c.html)) return false;
-      if (!c.correct) {
-        if (c.v instanceof Frac && correct[0].v instanceof Frac && c.v.eq(correct[0].v)) return false;
-        if (typeof c.v === 'string' && c.v === correct[0].v) return false;
-      }
-    }
-    return true;
-  }
-
-  /** 百格圖 SVG：shaded = 着色格數（0–100），pattern 決定排列 */
-  function hundredGridSVG(shaded, opts = {}) {
-    const size = opts.size || 200;
-    const cell = size / 10;
-    const cells = [];
-    // 由左至右、由上至下填色
-    for (let i = 0; i < 100; i++) {
-      const r = Math.floor(i / 10), c = i % 10;
-      const on = i < shaded;
-      cells.push(`<rect x="${(c * cell).toFixed(2)}" y="${(r * cell).toFixed(2)}" width="${cell}" height="${cell}" fill="${on ? '#5b8def' : '#fff'}" stroke="#2b3a55" stroke-width="1"/>`);
-    }
-    return `<svg class="diagram hundred-grid" viewBox="0 0 ${size} ${size}" width="100%" style="max-width:${size}px;height:auto;display:block;margin:10px auto" aria-label="百格圖，着色 ${shaded} 格">${cells.join('')}</svg>`;
-  }
-
-  /** 橫向棒形圖 SVG：items = [{label, value}], maxVal 可選 */
-  function barChartSVG(items, opts = {}) {
-    const maxVal = opts.maxVal || Math.max(...items.map(i => i.value), 1);
-    const rowH = 36;
-    const labelW = 64;
-    const chartW = 240;
-    const padR = 36;
-    const h = items.length * rowH + 28;
-    const w = labelW + chartW + padR;
-    const bars = items.map((it, i) => {
-      const y = 8 + i * rowH;
-      const bw = (it.value / maxVal) * chartW;
-      return `<text x="0" y="${y + 18}" font-size="16" font-weight="800" fill="#2b3a55">${it.label}</text>
-        <rect x="${labelW}" y="${y + 4}" width="${bw}" height="22" rx="6" fill="#5bc0ff" stroke="#2f8fd6" stroke-width="1.5"/>
-        <text x="${labelW + bw + 6}" y="${y + 20}" font-size="15" font-weight="800" fill="#2f6fa8">${it.value}</text>`;
-    }).join('');
-    const axis = `<line x1="${labelW}" y1="${h - 14}" x2="${labelW + chartW}" y2="${h - 14}" stroke="#8aa0bf" stroke-width="2"/>
-      <text x="${labelW}" y="${h - 2}" font-size="12" fill="#6b7a99">0</text>
-      <text x="${labelW + chartW - 10}" y="${h - 2}" font-size="12" fill="#6b7a99">${maxVal}</text>`;
-    const title = opts.title ? `<text x="${w / 2}" y="14" text-anchor="middle" font-size="15" font-weight="900" fill="#2f6fa8">${opts.title}</text>` : '';
-    const top = opts.title ? 18 : 0;
-    return `<svg class="diagram bar-chart" viewBox="0 0 ${w} ${h + top}" width="100%" style="max-width:${w}px;height:auto;display:block;margin:10px auto;background:#f3f9ff;border-radius:16px;padding:4px" aria-label="棒形圖">${title}<g transform="translate(0,${top})">${bars}${axis}</g></svg>`;
-  }
-
-  function makeTopicGenerator(meta, LEVELS, generateLevel) {
-    return {
-      id: meta.id,
-      grade: meta.grade || '六年級',
-      subject: meta.subject || '數學',
-      topic: meta.topic,
-      title: meta.title,
-      heroEmoji: meta.heroEmoji,
-      badgeTitle: meta.badgeTitle,
-      subtitle: meta.subtitle || (`${meta.grade || '六年級'}數學・${meta.topic}`),
-      levels: LEVELS.map((l, i) => ({ index: i, name: l.name, emoji: l.emoji, desc: l.desc, count: l.slots.length })),
-      generateLevel,
-      validateQuestion,
-      _LEVELS: LEVELS,
-    };
-  }
-
-  function runSlots(LEVELS, levelIndex, rng, validate) {
-    rng = rng || makeRng();
-    const lv = LEVELS[levelIndex];
-    if (!lv) throw new Error('bad level ' + levelIndex);
-    const out = [];
-    const seenStems = new Set();
-    lv.slots.forEach((slot, i) => {
-      let q = null;
-      for (let tries = 0; tries < 250 && !q; tries++) {
-        const cand = slot.gen(rng);
-        if (cand && !seenStems.has(cand.stem) && (validate || validateQuestion)(cand)) q = cand;
-      }
-      if (!q) throw new Error('無法生成題目 level ' + levelIndex + ' slot ' + i);
-      seenStems.add(q.stem);
-      q.slot = i + 1;
-      q.level = levelIndex + 1;
-      out.push(q);
-    });
-    return out;
-  }
-
-  const api = {
-    Frac, F, gcd, makeRng, pick, shuffle, range,
-    fracHTML, mixedHTML, fracPretty, pctHTML, decHTML, numHTML,
-    buildChoices, validateQuestion, hundredGridSVG, barChartSVG,
-    makeTopicGenerator, runSlots,
-  };
-  if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.RevisionCore = api;
-  // 兼容：掛上 Frac 等到 RevisionGenerators（單位檔會完善）
-  root.RevisionGenerators = root.RevisionGenerators || {};
-  Object.assign(root.RevisionGenerators, api);
-})(typeof window !== 'undefined' ? window : globalThis);
-
 /* =====================================================================
  * 題目生成器（按課題一個模組）
  *  - 共用工具：Frac（分數，精確計算）、RNG（可設定種子）、選擇題組裝（保證只有一個正確選項）
@@ -1735,9 +1423,175 @@ button{font-family:inherit;cursor:pointer;border:none;color:inherit}
 (function(){
 'use strict';
 const TOPIC = RevisionGenerators.PercentApplication;
-const STORE_KEY = 'revisionGame:' + TOPIC.id + ':v1';
-// 獎勵簿：所有溫習遊戲（P2／P6）共用同一個記錄
-const ALBUM_KEY = 'revisionGame:sharedAlbum:v1';
+// ================= 兒童名稱登入／多小朋友進度 =================
+// 資料結構：
+//   revisionGame:profiles:v1 = { v:1, currentId, children:[{id,name,avatar,createdAt}], migratedLegacy }
+//   每個小朋友各自：
+//     revisionGame:child:<id>:sharedAlbum:v1
+//     revisionGame:child:<id>:parentStats:v1
+//     revisionGame:child:<id>:<topicId>:v1
+// 舊版（未有小朋友名）嘅記錄會喺「第一個」小朋友建立時遷移過去。
+const PROFILES_KEY = 'revisionGame:profiles:v1';
+const CHILD_CARRY_PREFIX = 'RGCHILD1:';
+const CHILD_AVATARS = ['🦊','🐻','🐰','🐱','🐶','🐼','🦄','🐸','🐥','🐯'];
+const LEGACY_ALBUM_KEY = 'revisionGame:sharedAlbum:v1';
+const LEGACY_STATS_KEY = 'revisionGame:parentStats:v1';
+
+function emptyProfiles(){
+  return { v: 1, currentId: null, children: [], migratedLegacy: false };
+}
+function loadProfiles(){
+  try {
+    const s = localStorage.getItem(PROFILES_KEY);
+    if (!s) return emptyProfiles();
+    const o = JSON.parse(s);
+    if (!o || typeof o !== 'object' || !Array.isArray(o.children)) return emptyProfiles();
+    const kids = [];
+    o.children.forEach(c => {
+      if (!c || typeof c !== 'object') return;
+      const id = String(c.id || '').trim();
+      const name = String(c.name || '').trim();
+      if (!id || !name) return;
+      kids.push({
+        id,
+        name: name.slice(0, 12),
+        avatar: CHILD_AVATARS.indexOf(c.avatar) >= 0 ? c.avatar : CHILD_AVATARS[kids.length % CHILD_AVATARS.length],
+        createdAt: num0(c.createdAt) || Date.now()
+      });
+    });
+    const cur = kids.find(k => k.id === o.currentId) ? o.currentId : (kids[0] ? kids[0].id : null);
+    return { v: 1, currentId: cur, children: kids, migratedLegacy: !!o.migratedLegacy };
+  } catch(e){ return emptyProfiles(); }
+}
+function saveProfiles(P){
+  try { localStorage.setItem(PROFILES_KEY, JSON.stringify(P)); } catch(e){}
+}
+function newChildId(){
+  return 'c_' + Date.now().toString(36) + '_' + Math.floor(Math.random() * 1e6).toString(36);
+}
+function childAlbumKey(id){ return 'revisionGame:child:' + id + ':sharedAlbum:v1'; }
+function childStatsKey(id){ return 'revisionGame:child:' + id + ':parentStats:v1'; }
+function childTopicKey(id, topicId){ return 'revisionGame:child:' + id + ':' + topicId + ':v1'; }
+
+function readChildCarry(){
+  try {
+    const n = String(window.name || '');
+    const i = n.indexOf(CHILD_CARRY_PREFIX); if (i < 0) return null;
+    let rest = n.slice(i + CHILD_CARRY_PREFIX.length);
+    // 下一段可能係 RGSTATS1: 或 RGLEDGER1:
+    const cut = rest.search(/RG(?:STATS|LEDGER)1:/);
+    if (cut >= 0) rest = rest.slice(0, cut);
+    const id = decodeURIComponent(rest).trim();
+    return id || null;
+  } catch(e){ return null; }
+}
+function writeChildCarry(id){
+  try {
+    let n = String(window.name || '');
+    const i = n.indexOf(CHILD_CARRY_PREFIX);
+    if (i >= 0) {
+      const after = n.slice(i + CHILD_CARRY_PREFIX.length);
+      const cut = after.search(/RG(?:STATS|LEDGER)1:/);
+      const end = cut >= 0 ? i + CHILD_CARRY_PREFIX.length + cut : n.length;
+      n = n.slice(0, i) + n.slice(end);
+    }
+    // 放喺最前，方便之後插入 stats／ledger
+    const seg = CHILD_CARRY_PREFIX + encodeURIComponent(String(id || ''));
+    // 插喺 RGSTATS／RGLEDGER 之前
+    const k = n.search(/RG(?:STATS|LEDGER)1:/);
+    window.name = (k < 0) ? (seg + n) : (n.slice(0, k) + seg + n.slice(k));
+  } catch(e){}
+}
+
+function migrateLegacyToChild(childId){
+  if (!childId) return;
+  try {
+    const album = localStorage.getItem(LEGACY_ALBUM_KEY);
+    if (album && !localStorage.getItem(childAlbumKey(childId))) {
+      localStorage.setItem(childAlbumKey(childId), album);
+    }
+    const stats = localStorage.getItem(LEGACY_STATS_KEY);
+    if (stats && !localStorage.getItem(childStatsKey(childId))) {
+      localStorage.setItem(childStatsKey(childId), stats);
+    }
+    // 課題進度：revisionGame:<topicId>:v1（唔係 child／profiles／sharedAlbum／parentStats）
+    const toCopy = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || k.indexOf('revisionGame:') !== 0) continue;
+      if (k === PROFILES_KEY || k === LEGACY_ALBUM_KEY || k === LEGACY_STATS_KEY) continue;
+      if (k.indexOf('revisionGame:child:') === 0) continue;
+      const m = /^revisionGame:(.+):v1$/.exec(k);
+      if (!m) continue;
+      const topicId = m[1];
+      // 只搬課題進度（p2-／p6-）
+      if (!/^(p2|p6)-/.test(topicId)) continue;
+      toCopy.push([k, topicId]);
+    }
+    toCopy.forEach(([k, topicId]) => {
+      const nk = childTopicKey(childId, topicId);
+      if (!localStorage.getItem(nk)) {
+        try { localStorage.setItem(nk, localStorage.getItem(k)); } catch(e){}
+      }
+    });
+  } catch(e){}
+}
+
+function getCurrentChild(P){
+  P = P || loadProfiles();
+  if (!P.currentId) return null;
+  return P.children.find(c => c.id === P.currentId) || null;
+}
+
+function setCurrentChildId(id){
+  const P = loadProfiles();
+  if (!P.children.find(c => c.id === id)) return P;
+  P.currentId = id;
+  saveProfiles(P);
+  writeChildCarry(id);
+  return P;
+}
+
+function addChild(name, avatar){
+  name = String(name || '').trim().slice(0, 12);
+  if (!name) return null;
+  const P = loadProfiles();
+  // 唔准同名（忽略前後空白，大小寫唔敏感英文）
+  const lower = name.toLowerCase();
+  if (P.children.some(c => c.name.toLowerCase() === lower)) {
+    return { error: 'duplicate', profiles: P };
+  }
+  const id = newChildId();
+  const av = CHILD_AVATARS.indexOf(avatar) >= 0 ? avatar : CHILD_AVATARS[P.children.length % CHILD_AVATARS.length];
+  const child = { id, name, avatar: av, createdAt: Date.now() };
+  const isFirst = P.children.length === 0;
+  P.children.push(child);
+  P.currentId = id;
+  if (isFirst && !P.migratedLegacy) {
+    migrateLegacyToChild(id);
+    P.migratedLegacy = true;
+  }
+  saveProfiles(P);
+  writeChildCarry(id);
+  return { child, profiles: P, migrated: isFirst };
+}
+
+function escChild(x){
+  return String(x == null ? '' : x).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+let activeChildId = null;
+let STORE_KEY = 'revisionGame:' + TOPIC.id + ':v1';
+// 獎勵簿：按小朋友分開；舊 key 只用作遷移
+let ALBUM_KEY = LEGACY_ALBUM_KEY;
+function bindChildStorageKeys(childId){
+  if (!childId) return;
+  activeChildId = childId;
+  STORE_KEY = childTopicKey(childId, TOPIC.id);
+  ALBUM_KEY = childAlbumKey(childId);
+  STATS_KEY = childStatsKey(childId);
+}
+
 const LUCKY_CHANCE = 0.4;      // 過關後出現寶箱的機會
 const QUESTIONS_PER_LEVEL = 4;
 
@@ -1829,35 +1683,58 @@ function lsSet(key, val){ try { localStorage.setItem(key, JSON.stringify(val)); 
 // window.name：同一分頁內轉去另一個本機檔案都仲保留（就算瀏覽器將每個檔案分開儲存都得）
 function readCarryName(){
   try { const n = String(window.name || ''); const i = n.indexOf(CARRY_PREFIX); if (i < 0) return null;
-    return JSON.parse(decodeURIComponent(n.slice(i + CARRY_PREFIX.length))); } catch(e){ return null; }
+    const L = JSON.parse(decodeURIComponent(n.slice(i + CARRY_PREFIX.length)));
+    if (L && L._childId && activeChildId && L._childId !== activeChildId) return null;
+    if (L && Object.prototype.hasOwnProperty.call(L, '_childId')) { const c = Object.assign({}, L); delete c._childId; return c; }
+    if (activeChildId) return null; // 未標記嘅舊 carry：有登入時唔合併，避免 iframe window.name 串錯小朋友
+    return L;
+  } catch(e){ return null; }
 }
 function writeCarryName(L){
-  try { const n = String(window.name || ''); const i = n.indexOf(CARRY_PREFIX);
+  try { const payload = Object.assign({}, L, { _childId: activeChildId || null });
+    const n = String(window.name || ''); const i = n.indexOf(CARRY_PREFIX);
     const base = i < 0 ? n : n.slice(0, i);
-    window.name = base + CARRY_PREFIX + encodeURIComponent(JSON.stringify(L)); } catch(e){}
+    window.name = base + CARRY_PREFIX + encodeURIComponent(JSON.stringify(payload)); } catch(e){}
 }
 // 網址 #rg=…：經連結轉頁時帶埋記錄
 function readCarryHash(){
-  try { const m = /[#&]rg=([^&]+)/.exec(location.hash || ''); return m ? JSON.parse(decodeURIComponent(m[1])) : null; } catch(e){ return null; }
+  try { const m = /[#&]rg=([^&]+)/.exec(location.hash || ''); if (!m) return null;
+    const L = JSON.parse(decodeURIComponent(m[1]));
+    if (L && L._childId && activeChildId && L._childId !== activeChildId) return null;
+    if (L && Object.prototype.hasOwnProperty.call(L, '_childId')) { const c = Object.assign({}, L); delete c._childId; return c; }
+    if (activeChildId) return null;
+    return L;
+  } catch(e){ return null; }
 }
 function carryFragment(L){ return 'rg=' + encodeURIComponent(JSON.stringify(L)); }
 
 const IN_HUB = (() => { try { return window.parent && window.parent !== window; } catch(e){ return true; } })();
 let hubReady = false;
 let ledger = emptyLedger();
-let state = load();
+let state = defaultState();
+let childBooted = false;
 
+function carryChildMatches(){
+  const cid = readChildCarry();
+  if (!activeChildId) return false;
+  if (!cid) return false; // 舊 carry 冇兒童 id：唔自動併入，避免串錯小朋友
+  return cid === activeChildId;
+}
 function collectLedger(extraLocal){
   let L = ledger;
   L = mergeLedgers(L, normalizeLedger(lsGet(ALBUM_KEY), '_shared'));
-  L = mergeLedgers(L, readCarryName());
-  L = mergeLedgers(L, readCarryHash());
+  if (carryChildMatches()) {
+    L = mergeLedgers(L, readCarryName());
+    L = mergeLedgers(L, readCarryHash());
+  }
   // 舊版本課題自己存嘅平面 album：同舊版共用貼紙簿一樣放入 '_shared'（取較大），避免同一批舊貼紙重複計
   if (extraLocal) L = mergeLedgers(L, normalizeLedger(extraLocal, '_shared'));
   return L;
 }
 function persistLedger(){
+  if (!activeChildId) return;
   lsSet(ALBUM_KEY, ledger);
+  writeChildCarry(activeChildId);
   writeCarryName(ledger);
   notifyHub();
 }
@@ -1874,6 +1751,7 @@ function load(){
   return st;
 }
 function save(){
+  if (!activeChildId) return;
   try {
     const copy = Object.assign({}, state);
     copy.album = {};   // 進度檔唔存獎勵簿（共用記錄另外存）
@@ -1887,13 +1765,18 @@ function syncAlbum(){ ledger = collectLedger(null); persistLedger(); }
 // ---- 同目錄頁（hub）溝通：遊戲喺目錄頁入面嘅框（iframe）開啟時，記錄由目錄頁統一保管 ----
 function notifyHub(){
   if (!IN_HUB) return;
-  try { window.parent.postMessage({ rg: 'ledger', ledger: ledger, stats: (typeof parentStats !== 'undefined' ? parentStats : null) }, '*'); } catch(e){}
+  try { window.parent.postMessage({ rg: 'ledger', ledger: ledger, stats: (typeof parentStats !== 'undefined' ? parentStats : null), childId: activeChildId }, '*'); } catch(e){}
 }
 window.addEventListener('message', ev => {
   const d = ev && ev.data;
   if (!d || typeof d !== 'object') return;
-  if (d.rg === 'hub-ledger' && (d.ledger || d.stats)) {
+  if (d.rg === 'hub-ledger' && (d.ledger || d.stats || d.childId)) {
     hubReady = true;
+    if (d.childId && d.childId !== activeChildId) {
+      // 目錄指定嘅小朋友：切換儲存空間（唔合併舊小朋友資料）
+      activateChild(d.childId, { fromHub: true, ledger: d.ledger, stats: d.stats });
+      return;
+    }
     if (d.ledger) ledger = mergeLedgers(ledger, d.ledger);
     persistLedger();
     if (d.stats) { parentStats = mergeStats(parentStats, d.stats); persistStats(); }
@@ -1907,7 +1790,7 @@ document.querySelectorAll('a[href="目錄.html"]').forEach(a => {
   a.addEventListener('click', ev => {
     syncAlbum();
     parentStats = collectStats();
-    if (IN_HUB) { ev.preventDefault(); try { window.parent.postMessage({ rg: 'back', ledger: ledger, stats: parentStats }, '*'); } catch(e){} return; }
+    if (IN_HUB) { ev.preventDefault(); try { window.parent.postMessage({ rg: 'back', ledger: ledger, stats: parentStats, childId: activeChildId }, '*'); } catch(e){} return; }
     a.href = '目錄.html#' + carryFragment(ledger) + '&' + statsFragment(parentStats);
   });
 });
@@ -1919,7 +1802,7 @@ document.querySelectorAll('a[href="目錄.html"]').forEach(a => {
 //   { v:1, epoch:代數, src:{ <來源>: { e:代數, b:{ <bucket>: {n:已答, c:第一次答啱, t:最後時間} } } } }
 //   來源＝記錄嗰個遊戲嘅課題 id（喺邊度記錄就喺邊度累加）。
 //   家長「清除記錄」：epoch + 1；合併時 epoch 較細（舊）嗰份會被丟棄，所以清除之後舊記錄唔會再出現。
-const STATS_KEY = 'revisionGame:parentStats:v1';
+let STATS_KEY = LEGACY_STATS_KEY;
 const STATS_CARRY_PREFIX = 'RGSTATS1:';
 const STATS_SEP = '\u001f';
 let parentStats = { v: 1, epoch: 0, src: {} };
@@ -1972,7 +1855,11 @@ function readStatsName(){
     const i = n.indexOf(STATS_CARRY_PREFIX); if (i < 0) return null;
     let rest = n.slice(i + STATS_CARRY_PREFIX.length);
     const j = rest.indexOf(CARRY_PREFIX); if (j >= 0) rest = rest.slice(0, j);
-    return JSON.parse(decodeURIComponent(rest));
+    const S = JSON.parse(decodeURIComponent(rest));
+    if (S && S._childId && activeChildId && S._childId !== activeChildId) return null;
+    if (S && Object.prototype.hasOwnProperty.call(S, '_childId')) { const c = Object.assign({}, S); delete c._childId; return c; }
+    if (activeChildId) return null;
+    return S;
   } catch(e){ return null; }
 }
 function writeStatsName(S){
@@ -1984,34 +1871,44 @@ function writeStatsName(S){
       n = n.slice(0, i) + (j >= 0 ? n.slice(j) : '');
     }
     const k = n.indexOf(CARRY_PREFIX);
-    const seg = STATS_CARRY_PREFIX + encodeURIComponent(JSON.stringify(S));
+    const payload = Object.assign({}, S, { _childId: activeChildId || null });
+    const seg = STATS_CARRY_PREFIX + encodeURIComponent(JSON.stringify(payload));
     window.name = (k < 0) ? (n + seg) : (n.slice(0, k) + seg + n.slice(k));
   } catch(e){}
 }
 function readStatsHash(){
-  try { const m = /[#&]rs=([^&]+)/.exec(location.hash || ''); return m ? JSON.parse(decodeURIComponent(m[1])) : null; } catch(e){ return null; }
+  try { const m = /[#&]rs=([^&]+)/.exec(location.hash || ''); if (!m) return null;
+    const S = JSON.parse(decodeURIComponent(m[1]));
+    if (S && S._childId && activeChildId && S._childId !== activeChildId) return null;
+    if (S && Object.prototype.hasOwnProperty.call(S, '_childId')) { const c = Object.assign({}, S); delete c._childId; return c; }
+    if (activeChildId) return null;
+    return S;
+  } catch(e){ return null; }
 }
 function statsFragment(S){ return 'rs=' + encodeURIComponent(JSON.stringify(S)); }
 
 function collectStats(){
   let S = parentStats;
   S = mergeStats(S, lsGet(STATS_KEY));
-  S = mergeStats(S, readStatsName());
-  S = mergeStats(S, readStatsHash());
+  if (typeof carryChildMatches === 'function' && carryChildMatches()) {
+    S = mergeStats(S, readStatsName());
+    S = mergeStats(S, readStatsHash());
+  }
   return S;
 }
 function persistStats(){
+  if (!activeChildId) return; // 未登入唔寫入，避免污染舊 key
   parentStats = collectStats();
   lsSet(STATS_KEY, parentStats);
+  writeChildCarry(activeChildId);
   writeStatsName(parentStats);
   notifyHubStats();
 }
 function notifyHubStats(){
   if (!IN_HUB) return;
-  try { window.parent.postMessage({ rg: 'stats', stats: parentStats }, '*'); } catch(e){}
+  try { window.parent.postMessage({ rg: 'stats', stats: parentStats, childId: activeChildId }, '*'); } catch(e){}
 }
-parentStats = collectStats();
-persistStats();
+// parentStats 會喺 activateChild／boot 之後先 collect＋persist
 
 // 記錄一條題目第一次作答（correct = 第一次就答啱）
 function recordFirstAttempt(q, correct){
@@ -2187,17 +2084,38 @@ function statsBarHTML(c, n, levelKey){
   return `<div class="ps-bar" aria-label="第一次答啱 ${pct}%"><i class="ps-fill ps-${levelKey}" style="width:${pct}%"></i></div>`;
 }
 
+function renderPsChildBar(){
+  const bar = document.getElementById('ps-child-bar');
+  if (!bar) return;
+  const P = loadProfiles();
+  if (!P.children.length) { bar.innerHTML = ''; return; }
+  bar.innerHTML = '<span style="font-weight:900;color:#2f6fa8;font-size:14px">睇邊個：</span>' + P.children.map(c => {
+    const on = c.id === activeChildId ? ' on' : '';
+    return `<button type="button" class="ps-kid${on}" data-id="${escChild(c.id)}">${escChild(c.avatar)} ${escChild(c.name)}</button>`;
+  }).join('');
+  bar.querySelectorAll('.ps-kid').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.getAttribute('data-id');
+      if (!id || id === activeChildId) return;
+      activateChild(id);
+      renderParentStats();
+    });
+  });
+}
 function renderParentStats(){
   const body = document.getElementById('ps-body');
   if (!body) return;
+  renderPsChildBar();
+  const kid = getCurrentChild();
+  const who = kid ? `${escChild(kid.avatar)} ${escChild(kid.name)}` : '（未揀小朋友）';
   parentStats = collectStats();
   const A = aggregateStats(parentStats);
   if (!A.total) {
-    body.innerHTML = `<div class="ps-empty">未有記錄。<br>小朋友喺任何一個溫習遊戲答題之後，呢度就會顯示對錯次數、分佈同強弱項分析。</div>`;
+    body.innerHTML = `<div class="ps-empty">而家睇緊：<b>${who}</b><br><br>未有記錄。<br>呢個小朋友答題之後，呢度就會顯示對錯次數、分佈同強弱項分析。</div>`;
     return;
   }
   const acc = statsPct(A.correct, A.total);
-  let html = `<div class="ps-summary">
+  let html = `<div class="ps-empty" style="margin-bottom:10px;padding:10px 12px">而家睇緊：<b>${who}</b>（每個小朋友分開計）</div><div class="ps-summary">
       <div class="ps-kpi"><span>已答題數</span><b>${A.total}</b></div>
       <div class="ps-kpi ok"><span>第一次答啱</span><b>${A.correct}</b></div>
       <div class="ps-kpi bad"><span>第一次答錯</span><b>${A.wrong}</b></div>
@@ -2274,6 +2192,7 @@ function ensureParentStatsDOM(){
           <button type="button" class="ps-btn ps-btn-close" id="ps-close">✕ 關閉</button>
         </div>
       </div>
+      <div id="ps-child-bar"></div>
       <div class="ps-body" id="ps-body"></div>
       <div class="ps-confirm" id="ps-confirm" hidden>
         <div class="ps-confirm-box">
@@ -3372,8 +3291,203 @@ window.__features = initGameFeatures({
   revealContinue: () => nextQuestion(),
 });
 
+
+// ---------------- 兒童登入／啟動 ----------------
+let selectedAvatar = CHILD_AVATARS[0];
+function updateChildChips(){
+  const kid = getCurrentChild();
+  [['child-chip-start','child-chip-start-name'],['child-chip-map','child-chip-map-name']].forEach(([chipId, nameId]) => {
+    const chip = document.getElementById(chipId);
+    const nm = document.getElementById(nameId);
+    if (!chip || !nm) return;
+    if (kid) {
+      nm.textContent = kid.avatar + ' ' + kid.name;
+      chip.hidden = false;
+    } else {
+      chip.hidden = true;
+    }
+  });
+}
+function activateChild(id, opts){
+  opts = opts || {};
+  const P = setCurrentChildId(id);
+  const kid = P.children.find(c => c.id === id);
+  if (!kid) return false;
+  bindChildStorageKeys(id);
+  writeChildCarry(id);
+  // 清走 iframe 可能留低嘅上一個小朋友 carry
+  try {
+    let n = String(window.name || '');
+    const i = n.indexOf(CARRY_PREFIX); if (i >= 0) n = n.slice(0, i);
+    const j = n.indexOf(STATS_CARRY_PREFIX); if (j >= 0) n = n.slice(0, j);
+    const k = n.indexOf(CHILD_CARRY_PREFIX); if (k >= 0) n = n.slice(0, k);
+    window.name = n;
+  } catch(e){}
+  writeChildCarry(id);
+  ledger = emptyLedger();
+  state = load();
+  // 第一個小朋友剛遷移：把未帶兒童 id 嘅舊 carry（window.name／#rg=）併入一次
+  const P2 = loadProfiles();
+  if (P2.children.length === 1 && P2.migratedLegacy) {
+    const orphanL = mergeLedgers(readCarryName(), readCarryHash());
+    if (orphanL && (Object.keys(orphanL.won||{}).length || Object.keys(orphanL.redeemed||{}).length)) {
+      ledger = mergeLedgers(ledger, orphanL);
+      persistLedger();
+    }
+  }
+  parentStats = { v: 1, epoch: 0, src: {} };
+  parentStats = collectStats();
+  if (P2.children.length === 1 && P2.migratedLegacy) {
+    parentStats = mergeStats(parentStats, readStatsName());
+    parentStats = mergeStats(parentStats, readStatsHash());
+  }
+  persistStats();
+  if (opts.ledger) { ledger = mergeLedgers(ledger, opts.ledger); persistLedger(); }
+  if (opts.stats) { parentStats = mergeStats(parentStats, opts.stats); persistStats(); }
+  childBooted = true;
+  updateChildChips();
+  hideChildGate();
+  try {
+    if (typeof renderMap === 'function' && currentScreen === 'map') renderMap();
+    if (typeof updateAlbumCounts === 'function') updateAlbumCounts();
+    if (typeof renderAlbum === 'function' && currentScreen === 'album') renderAlbum();
+    if (typeof updateEnergyUI === 'function') updateEnergyUI();
+  } catch(e){}
+  return true;
+}
+function hideChildGate(){
+  const gate = document.getElementById('child-gate');
+  if (!gate) return;
+  gate.classList.remove('open');
+  gate.setAttribute('aria-hidden', 'true');
+}
+function showChildGate(){
+  const gate = document.getElementById('child-gate');
+  if (!gate) return;
+  gate.classList.add('open');
+  gate.setAttribute('aria-hidden', 'false');
+  renderChildGate();
+}
+function renderFirstLogin(){
+  const panel = document.getElementById('cg-panel');
+  selectedAvatar = CHILD_AVATARS[0];
+  panel.innerHTML = `
+    <div class="cg-hero">🌟</div>
+    <h2 class="cg-title">輸入兒童名稱</h2>
+    <p class="cg-sub">第一次玩請輸入名稱，之後可以用返自己嘅進度同獎勵簿。</p>
+    <label class="cg-label" for="cg-name">兒童名稱</label>
+    <input class="cg-input" id="cg-name" maxlength="12" placeholder="例如：小明" autocomplete="nickname" enterkeyhint="done">
+    <div class="cg-label" style="text-align:center;margin-top:10px">揀一個頭像</div>
+    <div class="cg-avatars">${CHILD_AVATARS.map((a,i)=>`<button type="button" class="cg-av${i===0?' on':''}" data-av="${a}">${a}</button>`).join('')}</div>
+    <button type="button" class="cg-btn" id="cg-start">▶ 開始</button>
+    ${!IN_HUB ? '<p class="cg-sub" style="margin-top:12px"><a href="目錄.html" id="cg-to-hub">去目錄登入</a></p>' : ''}
+    <div class="cg-err" id="cg-err"></div>`;
+  panel.querySelectorAll('.cg-av').forEach(btn => btn.addEventListener('click', () => {
+    selectedAvatar = btn.getAttribute('data-av');
+    panel.querySelectorAll('.cg-av').forEach(b => b.classList.toggle('on', b === btn));
+  }));
+  const input = document.getElementById('cg-name');
+  const go = () => {
+    const name = (input.value || '').trim();
+    const err = document.getElementById('cg-err');
+    if (!name) { err.textContent = '請輸入兒童名稱'; input.focus(); return; }
+    const res = addChild(name, selectedAvatar);
+    if (!res || res.error === 'duplicate') { err.textContent = '已經有呢個名，試吓另一個名'; return; }
+    activateChild(res.child.id);
+  };
+  document.getElementById('cg-start').addEventListener('click', go);
+  input.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); go(); } });
+  setTimeout(() => input.focus(), 40);
+}
+function renderPickList(){
+  const panel = document.getElementById('cg-panel');
+  const P = loadProfiles();
+  panel.innerHTML = `
+    <div class="cg-hero">👋</div>
+    <h2 class="cg-title">你係邊個？</h2>
+    <p class="cg-sub">撳自己個名，用返自己嘅進度同獎勵簿。</p>
+    <div class="cg-list">
+      ${P.children.map(c => `<button type="button" class="cg-pick" data-id="${escChild(c.id)}"><span class="av">${escChild(c.avatar)}</span><span class="nm">${escChild(c.name)}</span></button>`).join('')}
+      <button type="button" class="cg-pick add" id="cg-add"><span class="av">＋</span><span class="nm">新增兒童</span></button>
+    </div>
+    ${!IN_HUB ? '<p class="cg-sub"><a href="目錄.html" id="cg-to-hub">去溫習遊戲目錄</a></p>' : ''}`;
+  panel.querySelectorAll('.cg-pick[data-id]').forEach(btn => btn.addEventListener('click', () => activateChild(btn.getAttribute('data-id'))));
+  document.getElementById('cg-add').addEventListener('click', renderAddChild);
+}
+function renderAddChild(){
+  const panel = document.getElementById('cg-panel');
+  const P = loadProfiles();
+  selectedAvatar = CHILD_AVATARS[P.children.length % CHILD_AVATARS.length];
+  panel.innerHTML = `
+    <div class="cg-hero">✨</div>
+    <h2 class="cg-title">新增兒童</h2>
+    <label class="cg-label" for="cg-name">兒童名稱</label>
+    <input class="cg-input" id="cg-name" maxlength="12" placeholder="例如：小華" autocomplete="nickname" enterkeyhint="done">
+    <div class="cg-avatars">${CHILD_AVATARS.map(a=>`<button type="button" class="cg-av${a===selectedAvatar?' on':''}" data-av="${a}">${a}</button>`).join('')}</div>
+    <button type="button" class="cg-btn" id="cg-start">✔ 建立</button>
+    <button type="button" class="cg-btn secondary" id="cg-back">← 返回</button>
+    <div class="cg-err" id="cg-err"></div>`;
+  panel.querySelectorAll('.cg-av').forEach(btn => btn.addEventListener('click', () => {
+    selectedAvatar = btn.getAttribute('data-av');
+    panel.querySelectorAll('.cg-av').forEach(b => b.classList.toggle('on', b === btn));
+  }));
+  const input = document.getElementById('cg-name');
+  const go = () => {
+    const name = (input.value || '').trim();
+    const err = document.getElementById('cg-err');
+    if (!name) { err.textContent = '請輸入兒童名稱'; return; }
+    const res = addChild(name, selectedAvatar);
+    if (!res || res.error === 'duplicate') { err.textContent = '已經有呢個名，試吓另一個名'; return; }
+    activateChild(res.child.id);
+  };
+  document.getElementById('cg-start').addEventListener('click', go);
+  document.getElementById('cg-back').addEventListener('click', renderPickList);
+  input.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); go(); } });
+  setTimeout(() => input.focus(), 40);
+}
+function renderChildGate(){
+  const P = loadProfiles();
+  if (!P.children.length) renderFirstLogin();
+  else renderPickList();
+}
+function bootChildSession(){
+  const P = loadProfiles();
+  const carryId = readChildCarry();
+  if (carryId && P.children.some(c => c.id === carryId)) setCurrentChildId(carryId);
+  const kid = getCurrentChild();
+  const bindSwitch = (id) => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('click', () => showChildGate());
+  };
+  bindSwitch('btn-switch-child-start');
+  bindSwitch('btn-switch-child-map');
+  if (kid) {
+    activateChild(kid.id);
+    return;
+  }
+  if (IN_HUB) {
+    let waited = 0;
+    const t = setInterval(() => {
+      waited += 100;
+      if (childBooted) { clearInterval(t); return; }
+      if (waited >= 1200) { clearInterval(t); showChildGate(); }
+    }, 100);
+    return;
+  }
+  showChildGate();
+}
+
+bootChildSession();
+
 window.__game = {
   state: () => state,
+  energy: () => (state && state.energy) || 0,
+  features: () => window.__features,
+  save: () => save(),
+  persistLedger: () => persistLedger(),
+  childId: () => activeChildId,
+  child: () => getCurrentChild(),
+  activateChild: (id) => activateChild(id),
   reset: () => {   // 只重設關卡進度，唔清共用獎勵簿
     state = defaultState();
     try { const copy = Object.assign({}, state); copy.album = {}; localStorage.setItem(STORE_KEY, JSON.stringify(copy)); } catch(e){}
